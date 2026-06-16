@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>브롤스타즈 파티 구하기</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg2: #111a33;
+      --text: #f5f7ff;
+      --muted: rgba(245,247,255,0.72);
+      --line: rgba(255,255,255,0.12);
+      --accent: #ffd84d;
+      --danger: #ff6b6b;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 216, 77, 0.25), transparent 28%),
+        radial-gradient(circle at top right, rgba(255, 138, 76, 0.18), transparent 26%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      background-attachment: fixed;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 14px 36px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 22px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -120px auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,216,77,0.35), rgba(255,138,76,0.05) 60%, transparent 70%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .gem {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #7dff8a, #20c968 60%, #109c4b);
+      position: relative;
+      box-shadow: 0 10px 25px rgba(32,201,104,0.35);
+      flex: 0 0 auto;
+    }
+    .gem::before, .gem::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 3px solid rgba(255,255,255,0.6);
+      border-top-color: transparent;
+      border-left-color: transparent;
+      transform: rotate(45deg);
+      border-radius: 7px;
+    }
+    .gem::after {
+      inset: 15px;
+      border-color: rgba(255,255,255,0.35);
+      border-top-color: transparent;
+      border-left-color: transparent;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 5vw, 44px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pillrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .pill, .pillbutton {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 16px 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .card-subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .content { padding: 16px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    @media (max-width: 680px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      margin: 0 0 7px;
+      color: rgba(245,247,255,0.85);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(8,12,23,0.72);
+      color: var(--text);
+      border-radius: 16px;
+      outline: none;
+      padding: 14px 14px;
+      font-size: 15px;
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(255,216,77,0.8);
+      box-shadow: 0 0 0 4px rgba(255,216,77,0.12);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+    }
+
+    button:active { transform: translateY(1px) scale(0.99); }
+
+    .btn-primary {
+      color: #1c1600;
+      background: linear-gradient(135deg, var(--accent), #fff0a3);
+      box-shadow: 0 14px 30px rgba(255,216,77,0.22);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-danger {
+      color: white;
+      background: linear-gradient(135deg, #ff6b6b, #ff8a4c);
+      box-shadow: 0 12px 24px rgba(255,107,107,0.2);
+    }
+
+    .section {
+      margin-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 16px;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .post {
+      border: 1px solid rgba(255,255,255,0.11);
+      background: rgba(8,12,23,0.52);
+      border-radius: 20px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .post:hover { transform: translateY(-1px); border-color: rgba(255,216,77,0.35); background: rgba(12,16,30,0.7); }
+
+    .post-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .post-title {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(245,247,255,0.9);
+      font-size: 12px;
+    }
+
+    .post-desc {
+      margin: 12px 0 0;
+      color: rgba(245,247,255,0.82);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+    }
+
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sticky-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(245,247,255,0.66);
+    }
+
+    .empty {
+      padding: 20px;
+      text-align: center;
+      color: rgba(245,247,255,0.65);
+      border: 1px dashed rgba(255,255,255,0.15);
+      border-radius: 20px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: rgba(14,18,33,0.92);
+      color: white;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      z-index: 9999;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      font-size: 14px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .detail-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .backbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .chat-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 430px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .msg {
+      background: rgba(5,12,30,0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .msg-name { font-size: 18px; font-weight: 800; color: white; }
+    .msg-time { color: rgba(255,255,255,0.6); font-size: 14px; }
+    .msg-text { margin: 0; color: white; line-height: 1.6; white-space: pre-wrap; word-break: break-word; font-size: 20px; }
+
+    .chat-inputs {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .chat-inputs .full { grid-column: 1 / -1; }
+    @media (max-width: 680px) {
+      .chat-inputs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="topbar">
+        <div class="brand">
+          <div class="gem" aria-hidden="true"></div>
+          <div>
+            <h1>브롤스타즈 파티 구하기</h1>
+            <p class="subtitle">카톡방에서 바로 공유하는 파티 모집 · 모집글 상세 페이지 안에서 채팅</p>
+          </div>
+        </div>
+        <div class="pillrow">
+          <span class="pill">🔥 모집 중 <b id="postCount">0</b></span>
+          <span class="pill">💬 댓글 <b id="detailChatCount">0</b></span>
+          <button class="pillbutton" id="shareBtn">🔗 링크 복사</button>
+        </div>
+      </div>
+      <p class="subtitle">모집글을 누르면 자세히 보기로 들어가고, 그 안에서 채팅할 수 있게 만들었어.</p>
+    </header>
+
+    <main id="homePage" class="page active">
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">파티 모집 등록</h2>
+              <p class="card-subtitle">닉네임, 트로피, 경쟁전 티어를 입력하고 모집글을 올려보자.</p>
+            </div>
+          </div>
+          <div class="content">
+            <div class="form-grid">
+              <div>
+                <label for="nickname">닉네임</label>
+                <input id="nickname" maxlength="20" placeholder="예: 철수" />
+              </div>
+              <div>
+                <label for="trophies">트로피</label>
+                <input id="trophies" type="number" min="0" max="100000" placeholder="예: 42000" />
+              </div>
+              <div class="full">
+                <label for="tier">경쟁전 티어</label>
+                <select id="tier">
+                  <option>브론즈</option>
+                  <option>실버</option>
+                  <option>골드</option>
+                  <option>다이아</option>
+                  <option>신화</option>
+                  <option>전설</option>
+                  <option>마스터</option>
+                  <option>프로</option>
+                </select>
+              </div>
+              <div class="full">
+                <label for="title">제목</label>
+                <input id="title" maxlength="40" placeholder="예: 랭크 같이할 사람 구해요" />
+              </div>
+              <div class="full">
+                <label for="description">설명</label>
+                <textarea id="description" maxlength="300" placeholder="예: 2명 구합니다. 마스터 이상 환영!"></textarea>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" id="submitPost">모집글 올리기</button>
+              <button class="btn-secondary" id="clearForm">입력 초기화</button>
+            </div>
+            <p class="sticky-note">※ 같은 기기에서 올린 글만 삭제 버튼이 보이게 했어.</p>
+
+            <div class="section">
+              <div class="card-header" style="padding:0 0 10px;">
+                <div>
+                  <h2 class="card-title">모집 목록</h2>
+                  <p class="card-subtitle">모집글을 눌러 자세히 보기와 채팅으로 들어가.</p>
+                </div>
+              </div>
+              <div id="posts" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">사용 방법</h2>
+              <p class="card-subtitle">링크를 카카오톡 방에 올리면 돼.</p>
+            </div>
+          </div>
+          <div class="content">
+            <div class="post" style="cursor: default;">
+              <h3 class="post-title">이제 바뀐 점</h3>
+              <p class="post-desc">• 제목이 브롤스타즈 파티 구하기로 바뀜\n• 경쟁전 티어를 브론즈~프로로 수정\n• 모집 모드 선택 삭제\n• 아래 실시간 채팅 삭제\n• 모집글을 누르면 상세 페이지로 이동\n• 상세 페이지 안에서 채팅 가능</p>
+            </div>
+            <div class="section">
+              <div class="empty">상세 페이지에서 보이는 채팅은 해당 모집글에만 연결돼.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main id="detailPage" class="page">
+      <div class="card detail-card">
+        <div class="content">
+          <div class="backbar">
+            <button class="btn-secondary" id="backBtn">← 목록으로</button>
+            <button class="pillbutton" id="shareDetailBtn">🔗 이 모집글 링크 복사</button>
+          </div>
+
+          <div id="detailInfo"></div>
+          <div id="chatSection"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      limit
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4A5FZwtGqAZiVAwMY0xNuXQT29mtMW6Y",
+      authDomain: "lf-people-to-do-brawlstars.firebaseapp.com",
+      projectId: "lf-people-to-do-brawlstars",
+      storageBucket: "lf-people-to-do-brawlstars.firebasestorage.app",
+      messagingSenderId: "992812692062",
+      appId: "1:992812692062:web:581f316701f1c13db7bacf",
+      measurementId: "G-T0N92K2LHD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const POSTS = "posts";
+
+    const els = {
+      homePage: document.getElementById("homePage"),
+      detailPage: document.getElementById("detailPage"),
+      nickname: document.getElementById("nickname"),
+      trophies: document.getElementById("trophies"),
+      tier: document.getElementById("tier"),
+      title: document.getElementById("title"),
+      description: document.getElementById("description"),
+      submitPost: document.getElementById("submitPost"),
+      clearForm: document.getElementById("clearForm"),
+      posts: document.getElementById("posts"),
+      postCount: document.getElementById("postCount"),
+      detailInfo: document.getElementById("detailInfo"),
+      chatSection: document.getElementById("chatSection"),
+      detailChatCount: document.getElementById("detailChatCount"),
+      backBtn: document.getElementById("backBtn"),
+      shareBtn: document.getElementById("shareBtn"),
+      shareDetailBtn: document.getElementById("shareDetailBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    const STORAGE_KEYS = {
+      userId: "brawl_user_id",
+      nickname: "brawl_nickname"
+    };
+
+    let userId = localStorage.getItem(STORAGE_KEYS.userId);
+    if (!userId) {
+      userId = (crypto.randomUUID ? crypto.randomUUID() : `u_${Math.random().toString(36).slice(2)}_${Date.now()}`);
+      localStorage.setItem(STORAGE_KEYS.userId, userId);
+    }
+
+    els.nickname.value = localStorage.getItem(STORAGE_KEYS.nickname) || "";
+
+    let currentPosts = [];
+    let selectedPostId = null;
+    let currentDetailUnsub = null;
+    let currentChatUnsub = null;
+
+    function toast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return "방금";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      const diff = Math.max(0, Date.now() - d.getTime());
+      const s = Math.floor(diff / 1000);
+      if (s < 60) return `${s}초 전`;
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m}분 전`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}시간 전`;
+      const day = Math.floor(h / 24);
+      return `${day}일 전`;
+    }
+
+    function escapeText(value) {
+      return String(value ?? "").trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function postUrl(id) {
+      const url = new URL(window.location.href);
+      url.hash = `post=${id}`;
+      return url.toString();
+    }
+
+    function setShareButton() {
+      const url = selectedPostId ? postUrl(selectedPostId) : window.location.href;
+      els.shareBtn.onclick = async (e) => {
+        e.preventDefault();
+        try {
+          await navigator.clipboard.writeText(url);
+          toast("링크를 복사했어.");
+        } catch {
+          toast("링크 복사에 실패했어.");
+        }
+      };
+      els.shareDetailBtn.onclick = async (e) => {
+        e.preventDefault();
+        try {
+          await navigator.clipboard.writeText(url);
+          toast("이 모집글 링크를 복사했어.");
+        } catch {
+          toast("링크 복사에 실패했어.");
+        }
+      };
+    }
+
+    setShareButton();
+
+    els.clearForm.addEventListener("click", () => {
+      els.title.value = "";
+      els.description.value = "";
+      toast("입력칸을 비웠어.");
+    });
+
+    els.backBtn.addEventListener("click", () => {
+      history.pushState({}, "", window.location.pathname + window.location.search);
+      showHome();
+    });
+
+    els.nickname.addEventListener("input", () => localStorage.setItem(STORAGE_KEYS.nickname, els.nickname.value.trim()));
+
+    async function createPost() {
+      const nickname = escapeText(els.nickname.value);
+      const trophies = Number(els.trophies.value);
+      const tier = escapeText(els.tier.value);
+      const title = escapeText(els.title.value);
+      const description = escapeText(els.description.value);
+
+      if (!nickname) return toast("닉네임을 입력해줘.");
+      if (!Number.isFinite(trophies) || trophies < 0) return toast("트로피 숫자를 입력해줘.");
+      if (!title) return toast("제목을 입력해줘.");
+      if (!description) return toast("설명을 입력해줘.");
+
+      localStorage.setItem(STORAGE_KEYS.nickname, nickname);
+
+      const ref = await addDoc(collection(db, POSTS), {
+        nickname,
+        trophies,
+        tier,
+        title,
+        description,
+        ownerId: userId,
+        createdAt: serverTimestamp()
+      });
+
+      els.title.value = "";
+      els.description.value = "";
+      toast("모집글이 올라갔어.");
+      openDetail(ref.id);
+    }
+
+    els.submitPost.addEventListener("click", async () => {
+      els.submitPost.disabled = true;
+      try {
+        await createPost();
+      } catch (err) {
+        console.error(err);
+        toast("모집글 등록에 실패했어.");
+      } finally {
+        els.submitPost.disabled = false;
+      }
+    });
+
+    async function deletePost(postId) {
+      if (!confirm("이 모집글을 삭제할까?")) return;
+      await deleteDoc(doc(db, POSTS, postId));
+      toast("모집글을 삭제했어.");
+      if (selectedPostId === postId) {
+        history.pushState({}, "", window.location.pathname + window.location.search);
+        showHome();
+      }
+    }
+
+    function renderPosts(items) {
+      els.postCount.textContent = String(items.length);
+      currentPosts = items;
+      if (selectedPostId) return;
+
+      if (!items.length) {
+        els.posts.innerHTML = `<div class="empty">아직 올라온 모집글이 없어. 첫 글을 올려보자!</div>`;
+        return;
+      }
+
+      els.posts.innerHTML = items.map(item => {
+        const mine = item.ownerId === userId;
+        return `
+          <article class="post" data-open-post="${item.id}">
+            <div class="post-top">
+              <div>
+                <h3 class="post-title">${escapeHtml(item.title || "")}</h3>
+                <div class="post-meta">
+                  <span class="tag">👤 ${escapeHtml(item.nickname || "")}</span>
+                  <span class="tag">🏆 ${Number(item.trophies || 0).toLocaleString()} 트로피</span>
+                  <span class="tag">⚔️ ${escapeHtml(item.tier || "")}</span>
+                </div>
+              </div>
+              <div class="small">${timeAgo(item.createdAt)}</div>
+            </div>
+            <p class="post-desc">${escapeHtml(item.description || "")}</p>
+            <div class="post-actions">
+              <span class="small">${mine ? "내가 쓴 글" : "공개 모집"}</span>
+              <div class="actions" style="margin-top:0;">
+                ${mine ? `<button class="btn-danger" data-delete-post="${item.id}">삭제</button>` : ``}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      els.posts.querySelectorAll("[data-open-post]").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          openDetail(card.dataset.openPost);
+        });
+      });
+
+      els.posts.querySelectorAll("[data-delete-post]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deletePost(btn.dataset.deletePost);
+        });
+      });
+    }
+
+    function showHome() {
+      selectedPostId = null;
+      if (currentDetailUnsub) { currentDetailUnsub(); currentDetailUnsub = null; }
+      if (currentChatUnsub) { currentChatUnsub(); currentChatUnsub = null; }
+      els.homePage.classList.add("active");
+      els.detailPage.classList.remove("active");
+      setShareButton();
+      renderPosts(currentPosts);
+      els.detailInfo.innerHTML = "";
+      els.chatSection.innerHTML = "";
+      els.detailChatCount.textContent = "0";
+    }
+
+    function openDetail(postId) {
+      selectedPostId = postId;
+      els.homePage.classList.remove("active");
+      els.detailPage.classList.add("active");
+      setShareButton();
+      history.pushState({}, "", postUrl(postId));
+
+      if (currentDetailUnsub) currentDetailUnsub();
+      if (currentChatUnsub) currentChatUnsub();
+
+      els.detailInfo.innerHTML = `<div class="empty">불러오는 중...</div>`;
+      els.chatSection.innerHTML = `<div class="empty">채팅을 불러오는 중...</div>`;
+
+      const postRef = doc(db, POSTS, postId);
+      const msgCol = collection(db, POSTS, postId, "messages");
+
+      currentDetailUnsub = onSnapshot(postRef, (snap) => {
+        if (!snap.exists()) {
+          els.detailInfo.innerHTML = `<div class="empty">이 모집글이 삭제됐어.</div>`;
+          els.chatSection.innerHTML = "";
+          els.detailChatCount.textContent = "0";
+          return;
+        }
+
+        const data = snap.data();
+        const mine = data.ownerId === userId;
+
+        els.detailInfo.innerHTML = `
+          <div class="detail-card">
+            <div>
+              <h2 class="detail-title">${escapeHtml(data.title || "")}</h2>
+              <div class="post-meta" style="margin-top:12px;">
+                <span class="tag">👤 ${escapeHtml(data.nickname || "")}</span>
+                <span class="tag">🏆 ${Number(data.trophies || 0).toLocaleString()} 트로피</span>
+                <span class="tag">⚔️ ${escapeHtml(data.tier || "")}</span>
+                <span class="tag">⏱ ${timeAgo(data.createdAt)}</span>
+              </div>
+              <p class="post-desc" style="font-size:15px; margin-top:14px;">${escapeHtml(data.description || "")}</p>
+            </div>
+            <div class="post-actions">
+              <span class="small">${mine ? "내가 쓴 모집글" : "다른 사람이 쓴 모집글"}</span>
+              ${mine ? `<button class="btn-danger" id="detailDeleteBtn">모집글 삭제</button>` : `<span class="small">삭제는 작성자만 가능해.</span>`}
+            </div>
+          </div>
+        `;
+
+        const del = document.getElementById("detailDeleteBtn");
+        if (del) del.addEventListener("click", () => deletePost(postId));
+      });
+
+      const chatTemplate = `
+        <div class="section">
+          <div class="card-header" style="padding:0 0 10px;">
+            <div>
+              <h2 class="card-title">상세 페이지 채팅</h2>
+              <p class="card-subtitle">이 모집글에만 연결된 채팅이야.</p>
+            </div>
+          </div>
+          <div class="chat-thread" id="chatThread"></div>
+          <div class="section">
+            <div class="chat-inputs">
+              <div>
+                <label for="detailChatName">닉네임</label>
+                <input id="detailChatName" maxlength="20" placeholder="예: 영희" value="${escapeHtml(localStorage.getItem(STORAGE_KEYS.nickname) || els.nickname.value || "")}" />
+              </div>
+              <div class="full">
+                <label for="detailChatText">메시지</label>
+                <textarea id="detailChatText" maxlength="300" placeholder="이 모집글 안에서만 보이는 채팅"></textarea>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" id="detailSendChat">전송</button>
+              <button class="btn-secondary" id="detailClearChat">채팅칸 비우기</button>
+            </div>
+          </div>
+        </div>
+      `;
+      els.chatSection.innerHTML = chatTemplate;
+
+      const chatThread = document.getElementById("chatThread");
+      const detailChatName = document.getElementById("detailChatName");
+      const detailChatText = document.getElementById("detailChatText");
+      const detailSendChat = document.getElementById("detailSendChat");
+      const detailClearChat = document.getElementById("detailClearChat");
+
+      detailClearChat.addEventListener("click", () => {
+        detailChatText.value = "";
+        toast("채팅칸을 비웠어.");
+      });
+
+      detailSendChat.addEventListener("click", async () => {
+        const nickname = escapeText(detailChatName.value) || "익명";
+        const text = escapeText(detailChatText.value);
+        if (!text) return toast("메시지를 입력해줘.");
+        localStorage.setItem(STORAGE_KEYS.nickname, nickname);
+        try {
+          await addDoc(collection(db, POSTS, postId, "messages"), {
+            nickname,
+            text,
+            ownerId: userId,
+            createdAt: serverTimestamp()
+          });
+          detailChatText.value = "";
+          toast("전송했어.");
+        } catch (err) {
+          console.error(err);
+          toast("전송에 실패했어.");
+        }
+      });
+
+      currentChatUnsub = onSnapshot(
+        query(msgCol, orderBy("createdAt", "asc"), limit(100)),
+        (snap) => {
+          const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          els.detailChatCount.textContent = String(items.length);
+
+          chatThread.innerHTML = items.length
+            ? items.map(item => `
+                <div class="msg">
+                  <div class="msg-head">
+                    <span class="msg-name">${escapeHtml(item.nickname || "")}</span>
+                    <span class="msg-time">${timeAgo(item.createdAt)}</span>
+                  </div>
+                  <p class="msg-text">${escapeHtml(item.text || "")}</p>
+                </div>
+              `).join("")
+            : `<div class="empty">아직 댓글이 없어. 먼저 채팅해봐!</div>`;
+
+          chatThread.scrollTop = chatThread.scrollHeight;
+        },
+        (err) => {
+          console.error(err);
+          els.chatSection.innerHTML = `<div class="empty">채팅을 불러오지 못했어. Firestore Rules를 확인해줘.</div>`;
+        }
+      );
+    }
+
+    const postsQuery = query(collection(db, POSTS), orderBy("createdAt", "desc"));
+    onSnapshot(postsQuery, (snap) => {
+      const items = snap.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+      renderPosts(items);
+    }, (err) => {
+      console.error(err);
+      els.posts.innerHTML = `<div class="empty">목록을 불러오지 못했어. Firestore Rules를 확인해줘.</div>`;
+    });
+
+    function readHash() {
+      const h = window.location.hash.replace(/^#/, "");
+      const match = h.match(/^post=([^&]+)$/);
+      return match ? match[1] : null;
+    }
+
+    function syncRoute() {
+      const id = readHash();
+      if (id) openDetail(id);
+      else showHome();
+    }
+
+    window.addEventListener("popstate", syncRoute);
+    window.addEventListener("hashchange", syncRoute);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        const active = document.activeElement;
+        const detailVisible = els.detailPage.classList.contains("active");
+        if (!detailVisible && (active === els.description || active === els.title)) {
+          e.preventDefault();
+          els.submitPost.click();
+        }
+      }
+    });
+
+    syncRoute();
+  </script>
+</body>
+</html>
